@@ -62,6 +62,26 @@ function render() {
     byId('status').textContent = total ? '' : '아직 저장된 결과가 없어요. 검사를 마치고 "공동 집계에 저장"을 누르면 여기에 모여요.';
 }
 
+function renderWishes(wishes) {
+    if (!wishes) return;
+    byId('wish-total').textContent = wishes.total + '개' + (wishes.total > wishes.items.length ? ' · 최근 ' + wishes.items.length + '개 표시' : '');
+    if (!wishes.items.length) {
+        byId('wish-cards').replaceChildren(el('li', 'empty', '아직 적힌 바람이 없어요. 검사 결과 화면에서 한 가지를 적어 주세요.'));
+        return;
+    }
+    byId('wish-cards').replaceChildren(...wishes.items.map(item => {
+        const card = el('li');
+        const foot = el('footer');
+        foot.append(
+            el('span', '', item.code && types[item.code] ? types[item.code] : '커머너'),
+            el('time', '', new Date(item.created_at).toLocaleTimeString('ko-KR', {hour: 'numeric', minute: '2-digit'})),
+        );
+        foot.lastChild.dateTime = item.created_at;
+        card.append(el('p', '', item.text), foot);
+        return card;
+    }));
+}
+
 async function load() {
     if (busy) return;
     busy = true;
@@ -77,6 +97,7 @@ async function load() {
         if (!response.ok || !data) throw new Error(data?.error || '집계를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
         latest = data;
         render();
+        renderWishes(data.wishes);
         byId('updated').textContent = '마지막 갱신 ' + new Date().toLocaleTimeString('ko-KR');
     } catch (error) {
         byId('status').textContent = error.name === 'TimeoutError' ? '서버 응답이 늦어요. 잠시 후 다시 시도해요.' : error.message;

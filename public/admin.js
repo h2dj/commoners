@@ -29,7 +29,7 @@ function endSession() {
     byId('dashboard').hidden = true;
     byId('login').hidden = false;
     byId('key').value = '';
-    for (const id of ['counts', 'records', 'total', 'range']) byId(id).replaceChildren();
+    for (const id of ['counts', 'records', 'total', 'range', 'wishes', 'wish-total']) byId(id).replaceChildren();
     statusLine.textContent = '';
 }
 
@@ -92,6 +92,27 @@ async function load(start = offset) {
         row.insertCell().append(button);
         return row;
     }));
+    const wishes = data.wishes ?? {total: 0, items: []};
+    byId('wish-total').textContent = '모두 ' + wishes.total + '개' + (wishes.total > wishes.items.length ? ' (최근 ' + wishes.items.length + '개 표시)' : '');
+    byId('wishes').replaceChildren(...wishes.items.map(item => {
+        const row = document.createElement('tr');
+        const date = new Date(item.created_at).toLocaleString('ko-KR', {timeZone: 'Asia/Seoul'});
+        row.insertCell().textContent = date;
+        row.insertCell().textContent = item.code ? types[item.code] : '-';
+        const text = row.insertCell();
+        text.className = 'wish-text';
+        text.textContent = item.text;
+        const button = document.createElement('button');
+        button.textContent = '삭제';
+        button.addEventListener('click', () => run(async () => {
+            if (!confirm('이 글을 공개 집계에서 삭제할까요?')) return;
+            await request('/api/admin/wishes/' + item.id, 'DELETE');
+            button.disabled = true;
+            await load();
+        }));
+        row.insertCell().append(button);
+        return row;
+    }));
     byId('range').textContent = data.total
         ? (offset + 1) + '–' + (offset + data.records.length) + ' / ' + data.total : '기록 없음';
     byId('back').disabled = offset === 0;
@@ -113,10 +134,10 @@ byId('back').addEventListener('click', () => run(() => load(offset - pageSize)))
 byId('forward').addEventListener('click', () => run(() => load(offset + pageSize)));
 byId('logout').addEventListener('click', endSession);
 byId('reset').addEventListener('click', () => run(async () => {
-    const typed = prompt('모든 저장 기록과 나의 유형 선택을 삭제합니다. 되돌릴 수 없어요.\n계속하려면 "초기화"라고 입력해 주세요.');
+    const typed = prompt('모든 저장 기록, 나의 유형 선택, 빈고에게 바라는 글을 삭제합니다. 되돌릴 수 없어요.\n계속하려면 "초기화"라고 입력해 주세요.');
     if (typed === null) return;
     if (typed.trim() !== '초기화') throw new Error('"초기화"를 정확히 입력해야 삭제돼요. 아무것도 지우지 않았어요.');
     const data = await request('/api/admin/results?confirm=all', 'DELETE');
     await load(0);
-    statusLine.dataset.keep = '기록 ' + data.deleted + '건을 모두 삭제했어요.';
+    statusLine.dataset.keep = '기록 ' + data.deleted + '건과 바라는 글 ' + (data.wishes ?? 0) + '개를 모두 삭제했어요.';
 }));

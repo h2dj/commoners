@@ -35,6 +35,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #d79932;outline-offset:2p
 a{color:var(--green)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.tabs [role=tab]{border-radius:999px;padding:10px 18px;font-size:16px}.tabs [aria-selected=true]{background:var(--green);color:#fff}
 .empty{color:var(--muted)}
+.wish-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.wish-cards{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;align-items:start}
+.wish-cards li{margin:0;background:#fffdf6;border:1px solid #e6dcc0;border-radius:16px;padding:16px 16px 12px;box-shadow:0 3px 14px #3b2f0f0d}
+.wish-cards li:nth-child(3n+2){background:#f2f8f3;border-color:#cfe2d3}
+.wish-cards li:nth-child(3n){background:#f5f3fb;border-color:#ddd6ee}
+.wish-cards p{margin:0 0 10px;font-size:17px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.wish-cards footer{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -60,6 +67,11 @@ a{color:var(--green)}
   <p class="sub">동률(0점)은 앞쪽 방향으로 집계합니다.</p>
 </section>
 </div>
+<section class="panel" id="wishes" aria-labelledby="wishes-heading">
+  <div class="wish-head"><h2 id="wishes-heading">빈고에게 바라는 것</h2><span class="sub" id="wish-total"></span></div>
+  <p class="sub">"빈고에서 이걸 하면 / 이게 있으면 좋겠다" 한 가지씩, 최근에 적은 순서로 보여요.</p>
+  <ul class="wish-cards" id="wish-cards"></ul>
+</section>
 <div class="foot">
   <span id="updated"></span>
   <button type="button" id="refresh">새로고침</button>
