@@ -4,7 +4,22 @@ const saveForm = document.getElementById('save-result');
 const saveName = document.getElementById('nickname');
 const saveButton = document.getElementById('save-button');
 const saveStatus = document.getElementById('save-status');
+const DEVICE_KEY = 'commoner-device-id';
 let currentResult;
+
+// 같은 기기(브라우저)에서 저장한 결과를 묶기 위한 무작위 번호. 개인 정보와 연결하지 않습니다.
+function deviceId(create) {
+    try {
+        let id = localStorage.getItem(DEVICE_KEY);
+        if (!id && create) {
+            id = crypto.randomUUID();
+            localStorage.setItem(DEVICE_KEY, id);
+        }
+        return id;
+    } catch {
+        return null;
+    }
+}
 
 function prepareSave(scores) {
     currentResult = {scores};
@@ -12,6 +27,7 @@ function prepareSave(scores) {
     saveName.disabled = false;
     saveButton.disabled = false;
     saveStatus.textContent = '';
+    renderMine(null);
 }
 
 saveForm.addEventListener('submit', async (event) => {
@@ -23,15 +39,22 @@ saveForm.addEventListener('submit', async (event) => {
     saveStatus.textContent = '저장 중…';
     try {
         result.id ??= crypto.randomUUID();
+        const body = {id: result.id, scores: result.scores, nickname: saveName.value.trim()};
+        const device = deviceId(true);
+        if (device) body.device_id = device;
         const response = await fetch('/api/results', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({id: result.id, scores: result.scores, nickname: saveName.value.trim()}),
+            body: JSON.stringify(body),
             signal: AbortSignal.timeout(12000),
         });
         const data = await response.json();
         if (!response.ok || !data.saved) throw new Error(data.error);
-        if (result === currentResult) saveStatus.textContent = '행사 집계에 저장했어요.';
+        if (result === currentResult) {
+            result.saved = true;
+            saveStatus.textContent = '행사 집계에 저장했어요.';
+            loadMine();
+        }
     } catch (error) {
         if (result !== currentResult) return;
         saveName.disabled = false;
@@ -40,3 +63,103 @@ saveForm.addEventListener('submit', async (event) => {
             ? error.message : '저장을 확인하지 못했어요. 같은 화면에서 다시 눌러 주세요.';
     }
 });
+
+// ── 나의 유형 고르기 ─────────────────────────────────────────
+let mine = null;
+
+function typeLabel(code) {
+    const t = typeof TYPES === 'object' && TYPES[code];
+    return t ? t.icon + ' ' + t.name : code;
+}
+
+async function loadMine() {
+    const device = deviceId(false);
+    if (!device) return;
+    try {
+        const response = await fetch('/api/mine?device=' + device, {signal: AbortSignal.timeout(12000)});
+        if (!response.ok) return;
+        renderMine(await response.json());
+    } catch {
+        // 고르기 안내는 보조 기능이라 실패해도 조용히 넘어갑니다.
+    }
+}
+
+function renderMine(data) {
+    if (data) mine = data;
+    document.querySelectorAll('.mine-box').forEach((box, boxIndex) => {
+        const onResult = box.dataset.where === 'result';
+        const visible = mine && mine.results.length >= 2 && (!onResult || currentResult?.saved);
+        box.hidden = !visible;
+        if (!visible) {
+            box.replaceChildren();
+            return;
+        }
+        const heading = document.createElement('h3');
+        heading.textContent = '나의 유형 고르기';
+        const intro = document.createElement('p');
+        intro.className = 'fine';
+        intro.textContent = '이 기기에서 저장한 결과가 ' + mine.results.length + '개예요. 지금의 나를 가장 잘 나타내는 유형 하나를 골라 주세요. ' +
+            '고른 유형이 "나의 유형" 분포에 한 사람으로 집계돼요. 고르지 않으면 처음 저장한 결과로 집계해요.';
+        const form = document.createElement('form');
+        const list = document.createElement('fieldset');
+        list.className = 'mine-list';
+        const legend = document.createElement('legend');
+        legend.className = 'sr-only';
+        legend.textContent = '저장한 결과';
+        list.append(legend);
+        for (const record of mine.results) {
+            const label = document.createElement('label');
+            label.className = 'mine-option';
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'mine-' + boxIndex;
+            radio.value = record.id;
+            radio.checked = record.id === mine.chosen;
+            const text = document.createElement('span');
+            const title = document.createElement('b');
+            title.textContent = typeLabel(record.code);
+            const meta = document.createElement('small');
+            const when = new Date(record.saved_at).toLocaleString('ko-KR', {month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+            meta.textContent = [when, record.nickname, onResult && record.id === currentResult?.id ? '방금 저장' : '', record.id === mine.chosen ? '현재 나의 유형' : '']
+                .filter(Boolean).join(' · ');
+            text.append(title, meta);
+            label.append(radio, text);
+            list.append(label);
+        }
+        const button = document.createElement('button');
+        button.className = 'btn';
+        button.textContent = '이 유형을 나의 유형으로';
+        const status = document.createElement('p');
+        status.className = 'fine';
+        status.setAttribute('role', 'status');
+        form.append(list, button, status);
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const picked = form.querySelector('input:checked');
+            if (!picked) return;
+            button.disabled = true;
+            status.textContent = '저장 중…';
+            try {
+                const response = await fetch('/api/mine', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({device_id: deviceId(false), result_id: picked.value}),
+                    signal: AbortSignal.timeout(12000),
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
+                renderMine(data);
+                const record = data.results.find(r => r.id === data.chosen);
+                document.querySelectorAll('.mine-box [role=status]').forEach(node => {
+                    node.textContent = '나의 유형을 ' + typeLabel(record.code) + '(으)로 정했어요.';
+                });
+            } catch (error) {
+                button.disabled = false;
+                status.textContent = error.message || '선택을 저장하지 못했어요. 다시 눌러 주세요.';
+            }
+        });
+        box.replaceChildren(heading, intro, form);
+    });
+}
+
+loadMine();

@@ -33,6 +33,7 @@ h2{font-size:20px;margin:0 0 12px}
 button{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid #d79932;outline-offset:2px}
 a{color:var(--green)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.tabs [role=tab]{border-radius:999px;padding:10px 18px;font-size:16px}.tabs [aria-selected=true]{background:var(--green);color:#fff}
 .empty{color:var(--muted)}
 </style>
 </head>
@@ -42,9 +43,15 @@ a{color:var(--green)}
   <div><div class="kicker">COMMONING · 16 TYPES</div><h1>우리 행사의 커머너 분포</h1></div>
   <p class="total" id="total" aria-live="polite"></p>
 </header>
+<div class="tabs" role="tablist" aria-label="집계 기준">
+  <button type="button" role="tab" id="tab-people" aria-controls="board" aria-selected="true">나의 유형 (1인 1개)</button>
+  <button type="button" role="tab" id="tab-all" aria-controls="board" aria-selected="false" tabindex="-1">전체 검사 결과</button>
+</div>
+<p class="sub" id="tab-note"></p>
 <p id="status" role="status"></p>
+<div id="board" role="tabpanel" aria-labelledby="tab-people">
 <section class="panel" aria-labelledby="types-heading">
-  <h2 id="types-heading">16유형별 저장 결과</h2>
+  <h2 id="types-heading">16유형 분포</h2>
   <ul class="grid" id="types"></ul>
 </section>
 <section class="panel" aria-labelledby="axes-heading">
@@ -52,6 +59,7 @@ a{color:var(--green)}
   <div class="axes" id="axes"></div>
   <p class="sub">동률(0점)은 앞쪽 방향으로 집계합니다.</p>
 </section>
+</div>
 <div class="foot">
   <span id="updated"></span>
   <button type="button" id="refresh">새로고침</button>

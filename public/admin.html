@@ -13,6 +13,7 @@ button{cursor:pointer}button:disabled{cursor:default}
 ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.65rem;padding:0;list-style:none}
 li{background:#edf3e9;padding:.65rem;border-radius:.4rem}
 meter{display:block;width:100%;height:1rem}.scroll{overflow:auto}
+.danger{border-color:#e2b4ad}.danger-button{background:#b3261e;color:#fff;border:1px solid #b3261e;border-radius:.4rem}
 table{width:100%;border-collapse:collapse}th,td{padding:.5rem;text-align:left;border-bottom:1px solid #ced9cb}
 </style>
 </head>
@@ -41,6 +42,11 @@ table{width:100%;border-collapse:collapse}th,td{padding:.5rem;text-align:left;bo
     </table></div>
     <p>양수는 앞 방향, 음수는 뒤 방향, 0은 동률입니다.</p>
     <button id="back">이전</button><span id="range"></span><button id="forward">다음</button>
+  </section>
+  <section aria-labelledby="reset-heading" class="danger">
+    <h2 id="reset-heading">전체 초기화</h2>
+    <p>행사 전에 시험으로 저장한 기록을 모두 지웁니다. 저장 결과와 '나의 유형' 선택이 함께 삭제되며 되돌릴 수 없어요.</p>
+    <button id="reset" class="danger-button">모든 기록 삭제</button>
   </section>
 </div>
 </main>
