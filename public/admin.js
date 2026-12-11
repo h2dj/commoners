@@ -39,8 +39,9 @@ async function run(action) {
     byId('logout').disabled = true;
     statusLine.textContent = '처리 중…';
     try {
+        statusLine.dataset.keep = '';
         await action();
-        statusLine.textContent = '';
+        statusLine.textContent = statusLine.dataset.keep;
     } catch (error) {
         statusLine.textContent = error.name === 'TimeoutError'
             ? '서버 응답이 늦어요. 다시 시도해 주세요.' : error.message || '요청을 확인해 주세요.';
@@ -63,7 +64,7 @@ async function load(start = offset) {
         return;
     }
     offset = start;
-    byId('total').textContent = '저장된 결과 ' + data.total + '건';
+    byId('total').textContent = '저장된 결과 ' + data.total + '건 · 나의 유형 기준 ' + (data.people?.total ?? '-') + '명(한 기기를 한 사람으로 셈)';
     byId('counts').replaceChildren(...Object.entries(types).map(([code, name]) => {
         const item = document.createElement('li');
         const bar = document.createElement('meter');
@@ -111,3 +112,11 @@ byId('refresh').addEventListener('click', () => run(() => load(0)));
 byId('back').addEventListener('click', () => run(() => load(offset - pageSize)));
 byId('forward').addEventListener('click', () => run(() => load(offset + pageSize)));
 byId('logout').addEventListener('click', endSession);
+byId('reset').addEventListener('click', () => run(async () => {
+    const typed = prompt('모든 저장 기록과 나의 유형 선택을 삭제합니다. 되돌릴 수 없어요.\n계속하려면 "초기화"라고 입력해 주세요.');
+    if (typed === null) return;
+    if (typed.trim() !== '초기화') throw new Error('"초기화"를 정확히 입력해야 삭제돼요. 아무것도 지우지 않았어요.');
+    const data = await request('/api/admin/results?confirm=all', 'DELETE');
+    await load(0);
+    statusLine.dataset.keep = '기록 ' + data.deleted + '건을 모두 삭제했어요.';
+}));

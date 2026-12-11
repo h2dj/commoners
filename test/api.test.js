@@ -61,7 +61,8 @@ test('공개 집계는 건수만 돌려줌', async () => {
     const response = await fetch(app.url + '/api/stats');
     assert.equal(response.status, 200);
     const data = await response.json();
-    assert.deepEqual(Object.keys(data).sort(), ['counts', 'total']);
+    assert.deepEqual(Object.keys(data).sort(), ['counts', 'people', 'total']);
+    assert.deepEqual(Object.keys(data.people).sort(), ['counts', 'total']);
     assert.equal(data.total, before.total + 1);
     assert.equal(data.counts['++++'], before.counts['++++'] + 1);
     assert.equal(Object.keys(data.counts).length, 16);
@@ -87,4 +88,54 @@ test('관리자 키 설정 문제를 알려 줌', async () => {
     } finally {
         process.env.COMMONER_ADMIN_KEY = KEY;
     }
+});
+
+const get = path => fetch(app.url + path).then(async r => ({status: r.status, body: await r.json()}));
+const choose = body => fetch(app.url + '/api/mine', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+const all = (code) => ({x: code[0] === '+' ? 2 : -2, y: code[1] === '+' ? 2 : -2, z: code[2] === '+' ? 2 : -2, w: code[3] === '+' ? 2 : -2});
+
+test('한 기기 여러 결과 중 나의 유형 선택', async () => {
+    const device = randomUUID(), other = randomUUID();
+    const [a, b, c] = [randomUUID(), randomUUID(), randomUUID()];
+    const before = (await get('/api/stats')).body;
+    assert.equal((await post({id: a, nickname: '', scores: all('++++'), device_id: device})).status, 201);
+    assert.equal((await post({id: b, nickname: '', scores: all('----'), device_id: device})).status, 201);
+    assert.equal((await post({id: c, nickname: '', scores: all('-+-+'), device_id: other})).status, 201);
+    assert.equal((await post({id: randomUUID(), nickname: '', scores, device_id: 'bad'})).status, 400);
+
+    let mine = (await get('/api/mine?device=' + device)).body;
+    assert.deepEqual(mine.results.map(r => r.id), [a, b]);
+    assert.equal(mine.chosen, a, '고르기 전에는 처음 저장한 결과');
+    let stats = (await get('/api/stats')).body;
+    assert.equal(stats.total, before.total + 3);
+    assert.equal(stats.people.total, before.people.total + 2);
+    assert.equal(stats.people.counts['++++'], before.people.counts['++++'] + 1);
+    assert.equal(stats.people.counts['----'], before.people.counts['----']);
+
+    assert.equal((await choose({device_id: device, result_id: b})).status, 200);
+    mine = (await get('/api/mine?device=' + device)).body;
+    assert.equal(mine.chosen, b);
+    stats = (await get('/api/stats')).body;
+    assert.equal(stats.people.total, before.people.total + 2);
+    assert.equal(stats.people.counts['----'], before.people.counts['----'] + 1);
+    assert.equal(stats.people.counts['++++'], before.people.counts['++++']);
+
+    // 다른 기기의 결과는 고를 수 없음
+    assert.equal((await choose({device_id: device, result_id: c})).status, 404);
+    assert.equal((await choose({device_id: device, result_id: 'x'})).status, 400);
+    // 고른 결과를 운영진이 지우면 남은 첫 결과로 돌아감
+    assert.equal((await admin('/api/admin/results/' + b, 'DELETE')).status, 200);
+    assert.equal((await get('/api/mine?device=' + device)).body.chosen, a);
+});
+
+test('전체 초기화', async () => {
+    await post({id: randomUUID(), nickname: '', scores, device_id: randomUUID()});
+    assert.equal((await admin('/api/admin/results', 'DELETE', 'wrong')).status, 401);
+    assert.equal((await admin('/api/admin/results', 'DELETE')).status, 400);
+    const r = await admin('/api/admin/results?confirm=all', 'DELETE');
+    assert.equal(r.status, 200);
+    assert.ok((await r.json()).deleted > 0);
+    const stats = (await get('/api/stats')).body;
+    assert.equal(stats.total, 0);
+    assert.equal(stats.people.total, 0);
 });
