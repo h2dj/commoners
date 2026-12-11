@@ -1,4 +1,4 @@
-import {allow, send} from '../lib/http.js';
+import {allow, send, storeFailed} from '../lib/http.js';
 import {insertResult} from '../lib/store.js';
 import {submission} from '../lib/validate.js';
 
@@ -25,7 +25,6 @@ export default async function handler(req, res) {
         const created = await insertResult(record);
         send(res, created ? 201 : 200, {saved: true});
     } catch (error) {
-        console.error(error);
-        send(res, 503, {error: '저장소에 연결하지 못했어요. 다시 시도해 주세요.'});
+        storeFailed(res, error);
     }
 }

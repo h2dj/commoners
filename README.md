@@ -1,6 +1,12 @@
 # commoners · 빈고 커머너 16유형
 
-커먼즈를 만드는 사람들 16유형 검사입니다. 참가자 화면(`/`)에서 16문항에 답하면 결과가 나오고, 원하면 행사 공동 집계에 저장합니다. 운영진 화면(`/admin`)에서 관리자 키로 유형 분포와 개별 기록을 보고 삭제할 수 있습니다.
+커먼즈를 만드는 사람들 16유형 검사입니다.
+
+| 주소 | 누가 | 내용 |
+| --- | --- | --- |
+| `/` | 참가자 | 16문항 검사, 결과 확인, 공동 집계에 저장 |
+| `/stats` | 누구나 | 공개 집계: 16유형별 건수·비율, 네 축 방향. 이름·개별 기록 없음, 30초마다 자동 갱신(행사장 화면용) |
+| `/admin` | 운영진 | 관리자 키로 유형 분포와 개별 기록 조회·삭제 |
 
 Vercel 무료(Hobby) 요금제와 Neon 무료 Postgres로 비용 없이 운영할 수 있게 구성했습니다.
 
@@ -10,6 +16,7 @@ Vercel 무료(Hobby) 요금제와 Neon 무료 Postgres로 비용 없이 운영�
 | --- | --- |
 | `public/` | 참가자·운영진 화면(HTML, JS, 유형 목록). 원본 그대로 |
 | `api/results.js` | `POST /api/results` 결과 저장 |
+| `api/stats.js` | `GET /api/stats` 공개 집계(유형별 건수만) |
 | `api/admin/results/index.js` | `GET /api/admin/results?offset=` 집계·기록 조회(관리자 키) |
 | `api/admin/results/[id].js` | `DELETE /api/admin/results/<id>` 기록 삭제(관리자 키) |
 | `lib/` | 입력 검사, DB 연결, 관리자 키 확인 |
@@ -37,13 +44,12 @@ Vercel 무료(Hobby) 요금제와 Neon 무료 Postgres로 비용 없이 운영�
 
 ### 3. 관리자 키 설정
 
-1. 32자 이상의 무작위 키를 만듭니다. Windows PowerShell에서는 아래 명령을 실행합니다(Python 필요).
+1. 12자 이상의 키를 정합니다. 한글·띄어쓰기도 쓸 수 있지만, 길고 추측하기 어려울수록 안전합니다. 무작위 키를 만들려면 Windows PowerShell에서 아래 명령을 실행합니다(Python 필요).
 
    ```powershell
    python -c "import secrets; print(secrets.token_urlsafe(32))"
    ```
 
-   Python이 없으면 영문 대소문자·숫자·`-`·`_` 로만 된 32자 이상의 문자열을 직접 만들어도 됩니다.
 2. 프로젝트 **Settings → Environment Variables** 에서 Key `COMMONER_ADMIN_KEY`, Value에 만든 키를 넣고 **Save** 합니다. 키는 운영진만 알도록 따로 보관하세요.
 
 ### 4. 다시 배포
@@ -57,6 +63,19 @@ Vercel 무료(Hobby) 요금제와 Neon 무료 Postgres로 비용 없이 운영�
 3. 참가자 주소로 QR을 만들어 행사에 씁니다. 원하는 도메인이 있으면 **Settings → Domains** 에서 연결할 수 있습니다.
 
 이후 `main` 브랜치에 변경을 올리면 Vercel이 자동으로 다시 배포합니다. 다른 브랜치에 올리면 미리보기 주소가 따로 만들어집니다.
+
+## 운영진 화면 로그인이 안 될 때
+
+운영진 화면 아래에 이유가 표시됩니다.
+
+| 표시 | 해결 |
+| --- | --- |
+| 서버에 관리자 키가 없어요 | Settings → Environment Variables에 `COMMONER_ADMIN_KEY`가 **Production** 환경에 있는지 확인하고 Redeploy |
+| 서버의 관리자 키가 너무 짧아요 | 키를 12자 이상으로 바꾸고 Redeploy |
+| 관리자 키가 맞지 않아요 | 환경 변수 값과 입력한 키가 같은지 확인. 값을 바꿨다면 Redeploy 했는지 확인 |
+| 데이터베이스가 연결되지 않았어요 | Storage 탭에서 Neon을 이 프로젝트에 연결하고 Redeploy |
+
+환경 변수를 추가·변경한 뒤에는 꼭 **Deployments → 최근 배포 ⋯ → Redeploy** 를 해야 반영됩니다. 키 앞뒤 공백은 무시합니다.
 
 ## 운영 메모
 

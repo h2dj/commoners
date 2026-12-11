@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>커머너 16유형 | 참가자 유형 분포</title>
+<style>
+:root{--ink:#21362d;--muted:#5e7168;--green:#246d55;--sand:#f5f5ef;--line:#d8e3da}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--sand);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+main{max-width:1180px;margin:auto;padding:24px 20px 48px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
+.kicker{font-weight:800;font-size:12px;letter-spacing:.18em;color:var(--green)}
+h1{font-size:clamp(28px,4.5vw,46px);line-height:1.2;letter-spacing:-.04em;margin:6px 0 0}
+h2{font-size:20px;margin:0 0 12px}
+.total{font-size:clamp(18px,2.4vw,24px);font-weight:800;margin:0}
+.total b{font-size:1.6em;color:var(--green)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,26px);margin:14px 0;box-shadow:0 7px 32px #193b2710}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:0;margin:0;list-style:none}
+.grid li{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#f8faf7}
+.grid li.top{border:2px solid var(--green);background:#e9f5ee}
+.name{display:flex;justify-content:space-between;gap:8px;font-weight:750}
+.name span:last-child{white-space:nowrap;color:var(--green)}
+.sub{font-size:13px;color:var(--muted)}
+.bar{height:10px;background:#e5ece5;border-radius:10px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:10px;width:0;transition:width .4s}
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 22px}
+.pair{display:flex;justify-content:space-between;font-weight:750;font-size:15px}
+.split{display:flex;height:14px;border-radius:10px;overflow:hidden;background:#e5ece5;margin:6px 0 2px}
+.split i{background:var(--green)}.split i+i{background:#b8a77c}
+.foot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;color:var(--muted);font-size:14px}
+button{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #d79932;outline-offset:2px}
+a{color:var(--green)}
+.empty{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><div class="kicker">COMMONING · 16 TYPES</div><h1>우리 행사의 커머너 분포</h1></div>
+  <p class="total" id="total" aria-live="polite"></p>
+</header>
+<p id="status" role="status"></p>
+<section class="panel" aria-labelledby="types-heading">
+  <h2 id="types-heading">16유형별 저장 결과</h2>
+  <ul class="grid" id="types"></ul>
+</section>
+<section class="panel" aria-labelledby="axes-heading">
+  <h2 id="axes-heading">네 갈림길에서 기운 방향</h2>
+  <div class="axes" id="axes"></div>
+  <p class="sub">동률(0점)은 앞쪽 방향으로 집계합니다.</p>
+</section>
+<div class="foot">
+  <span id="updated"></span>
+  <button type="button" id="refresh">새로고침</button>
+  <span>30초마다 자동으로 갱신해요. 이름·별명과 개별 기록은 보이지 않아요.</span>
+  <a href="/">나도 검사하기 →</a>
+</div>
+</main>
+<script src="/stats.js"></script>
+</body>
+</html>

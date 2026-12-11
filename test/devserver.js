@@ -6,6 +6,7 @@ import {useDatabase} from '../lib/store.js';
 import results from '../api/results.js';
 import list from '../api/admin/results/index.js';
 import remove from '../api/admin/results/[id].js';
+import stats from '../api/stats.js';
 
 export async function start(port = 0) {
     const pg = new PGlite();
@@ -20,9 +21,10 @@ export async function start(port = 0) {
         try { req.body = raw ? JSON.parse(raw) : undefined; } catch { req.body = raw; }
         if (url.pathname === '/api/results') return results(req, res);
         if (url.pathname === '/api/admin/results') return list(req, res);
+        if (url.pathname === '/api/stats') return stats(req, res);
         const m = url.pathname.match(/^\/api\/admin\/results\/([^/]+)$/);
         if (m) { req.query.id = m[1]; return remove(req, res); }
-        const file = url.pathname === '/' ? 'index.html' : url.pathname === '/admin' ? 'admin.html' : url.pathname.slice(1);
+        const file = url.pathname === '/' ? 'index.html' : url.pathname === '/admin' ? 'admin.html' : url.pathname === '/stats' ? 'stats.html' : url.pathname.slice(1);
         try {
             const body = await readFile(new URL('../public/' + file, import.meta.url));
             res.setHeader('Content-Type', types[file.split('.').pop()] + '; charset=utf-8');

@@ -1,4 +1,4 @@
-import {allow, isAdmin, send} from '../../../lib/http.js';
+import {allow, isAdmin, send, storeFailed} from '../../../lib/http.js';
 import {deleteResult} from '../../../lib/store.js';
 import {isUuid} from '../../../lib/validate.js';
 
@@ -14,7 +14,6 @@ export default async function handler(req, res) {
         await deleteResult(id);
         send(res, 200, {deleted: true});
     } catch (error) {
-        console.error(error);
-        send(res, 503, {error: '저장소에 연결하지 못했어요. 다시 시도해 주세요.'});
+        storeFailed(res, error);
     }
 }
