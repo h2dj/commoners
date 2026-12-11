@@ -14,6 +14,7 @@ ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.65
 li{background:#edf3e9;padding:.65rem;border-radius:.4rem}
 meter{display:block;width:100%;height:1rem}.scroll{overflow:auto}
 .danger{border-color:#e2b4ad}.danger-button{background:#b3261e;color:#fff;border:1px solid #b3261e;border-radius:.4rem}
+td.wish-text{white-space:pre-line;min-width:16rem}
 table{width:100%;border-collapse:collapse}th,td{padding:.5rem;text-align:left;border-bottom:1px solid #ced9cb}
 </style>
 </head>
@@ -43,9 +44,18 @@ table{width:100%;border-collapse:collapse}th,td{padding:.5rem;text-align:left;bo
     <p>양수는 앞 방향, 음수는 뒤 방향, 0은 동률입니다.</p>
     <button id="back">이전</button><span id="range"></span><button id="forward">다음</button>
   </section>
+  <section aria-labelledby="wishes-heading">
+    <h2 id="wishes-heading">빈고에게 바라는 것</h2>
+    <p id="wish-total"></p>
+    <p>공개 집계 페이지에 그대로 보이는 글이에요. 맞지 않는 글은 삭제해 주세요.</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">시각</th><th scope="col">유형</th><th scope="col">내용</th><th scope="col">관리</th></tr></thead>
+      <tbody id="wishes"></tbody>
+    </table></div>
+  </section>
   <section aria-labelledby="reset-heading" class="danger">
     <h2 id="reset-heading">전체 초기화</h2>
-    <p>행사 전에 시험으로 저장한 기록을 모두 지웁니다. 저장 결과와 '나의 유형' 선택이 함께 삭제되며 되돌릴 수 없어요.</p>
+    <p>행사 전에 시험으로 저장한 기록을 모두 지웁니다. 저장 결과, '나의 유형' 선택, 빈고에게 바라는 글이 모두 삭제되며 되돌릴 수 없어요.</p>
     <button id="reset" class="danger-button">모든 기록 삭제</button>
   </section>
 </div>

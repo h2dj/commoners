@@ -28,6 +28,7 @@ function prepareSave(scores) {
     saveButton.disabled = false;
     saveStatus.textContent = '';
     renderMine(null);
+    prepareWish(scores);
 }
 
 saveForm.addEventListener('submit', async (event) => {
@@ -163,3 +164,70 @@ function renderMine(data) {
 }
 
 loadMine();
+
+// ── 빈고에게 바라는 한 가지 ─────────────────────────────────
+const wishForm = document.getElementById('wish-form');
+const wishText = document.getElementById('wish-text');
+const wishButton = document.getElementById('wish-button');
+const wishStatus = document.getElementById('wish-status');
+const wishCount = document.getElementById('wish-count');
+let currentWish;
+
+function prepareWish(scores) {
+    const code = ['x', 'y', 'z', 'w'].map(axis => (scores[axis] >= 0 ? '+' : '-')).join('');
+    currentWish = {code};
+    wishForm.reset();
+    wishText.disabled = false;
+    wishButton.disabled = false;
+    wishButton.hidden = false;
+    wishStatus.replaceChildren();
+    updateWishCount();
+}
+
+function updateWishCount() {
+    wishCount.textContent = [...wishText.value].length + ' / 200';
+}
+wishText.addEventListener('input', updateWishCount);
+
+wishForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const wish = currentWish;
+    const text = wishText.value.trim();
+    if (!wish || wishButton.disabled) return;
+    if (!text) {
+        wishStatus.textContent = '한 가지를 적어 주세요.';
+        wishText.focus();
+        return;
+    }
+    wishButton.disabled = true;
+    wishText.disabled = true;
+    wishStatus.textContent = '보내는 중…';
+    try {
+        wish.id ??= crypto.randomUUID();
+        const body = {id: wish.id, code: wish.code, text};
+        const device = deviceId(true);
+        if (device) body.device_id = device;
+        const response = await fetch('/api/wishes', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(12000),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.saved) throw new Error(data.error);
+        if (wish !== currentWish) return;
+        wishButton.hidden = true;
+        const link = document.createElement('a');
+        link.href = '/stats#wishes';
+        link.textContent = '공개 집계에서 모두의 바람 보기 →';
+        link.style.color = 'var(--green)';
+        link.style.fontWeight = '700';
+        wishStatus.replaceChildren('보냈어요. 고마워요! ', link);
+    } catch (error) {
+        if (wish !== currentWish) return;
+        wishText.disabled = false;
+        wishButton.disabled = false;
+        wishStatus.textContent = error instanceof Error && error.message.includes('확인해')
+            ? error.message : '보내지 못했어요. 다시 눌러 주세요.';
+    }
+});

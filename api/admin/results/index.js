@@ -1,5 +1,5 @@
 import {allow, isAdmin, send, storeFailed} from '../../../lib/http.js';
-import {deleteAllResults, listResults} from '../../../lib/store.js';
+import {deleteAllResults, listResults, listWishes} from '../../../lib/store.js';
 
 export default async function handler(req, res) {
     if (!allow(req, res, 'GET', 'DELETE') || !isAdmin(req, res)) return;
@@ -10,7 +10,7 @@ export default async function handler(req, res) {
             return;
         }
         try {
-            send(res, 200, {deleted: await deleteAllResults()});
+            send(res, 200, await deleteAllResults());
         } catch (error) {
             storeFailed(res, error);
         }
@@ -23,7 +23,7 @@ export default async function handler(req, res) {
         return;
     }
     try {
-        send(res, 200, await listResults(offset));
+        send(res, 200, {...await listResults(offset), wishes: await listWishes(true)});
     } catch (error) {
         storeFailed(res, error);
     }

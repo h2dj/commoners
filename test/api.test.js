@@ -61,7 +61,7 @@ test('공개 집계는 건수만 돌려줌', async () => {
     const response = await fetch(app.url + '/api/stats');
     assert.equal(response.status, 200);
     const data = await response.json();
-    assert.deepEqual(Object.keys(data).sort(), ['counts', 'people', 'total']);
+    assert.deepEqual(Object.keys(data).sort(), ['counts', 'people', 'total', 'wishes']);
     assert.deepEqual(Object.keys(data.people).sort(), ['counts', 'total']);
     assert.equal(data.total, before.total + 1);
     assert.equal(data.counts['++++'], before.counts['++++'] + 1);
@@ -129,13 +129,50 @@ test('한 기기 여러 결과 중 나의 유형 선택', async () => {
 });
 
 test('전체 초기화', async () => {
+    await sendWish({id: randomUUID(), code: '++++', text: '초기화 전 글'});
     await post({id: randomUUID(), nickname: '', scores, device_id: randomUUID()});
     assert.equal((await admin('/api/admin/results', 'DELETE', 'wrong')).status, 401);
     assert.equal((await admin('/api/admin/results', 'DELETE')).status, 400);
     const r = await admin('/api/admin/results?confirm=all', 'DELETE');
     assert.equal(r.status, 200);
     assert.ok((await r.json()).deleted > 0);
+    assert.equal((await get('/api/stats')).body.wishes.total, 0);
     const stats = (await get('/api/stats')).body;
     assert.equal(stats.total, 0);
     assert.equal(stats.people.total, 0);
+});
+
+const sendWish = body => fetch(app.url + '/api/wishes', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+
+test('빈고에 바라는 한 가지', async () => {
+    const id = randomUUID();
+    assert.equal((await sendWish({id, code: '+-+-', text: '  함께 쓰는 공구함이 있으면 좋겠어요\r\n\n\n\n정말로  ', device_id: randomUUID()})).status, 201);
+    assert.equal((await sendWish({id, code: '+-+-', text: '다시 보냄'})).status, 200);
+    assert.equal((await sendWish({id: randomUUID(), code: null, text: '<b>유형 없이</b>'})).status, 201);
+    const bad = [
+        {id: randomUUID(), code: '+-+-', text: '   '},
+        {id: randomUUID(), code: '+-+-', text: 'a'.repeat(201)},
+        {id: randomUUID(), code: 'xxxx', text: '좋아요'},
+        {id: 'nope', code: '+-+-', text: '좋아요'},
+        {id: randomUUID(), code: '+-+-', text: '1\n2\n3\n4\n5'},
+        {id: randomUUID(), code: '+-+-', text: '벨\u0007'},
+        {id: randomUUID(), code: '+-+-', text: '좋아요', extra: 1},
+    ];
+    for (const body of bad) assert.equal((await sendWish(body)).status, 400, JSON.stringify(body));
+    assert.equal((await sendWish({id: randomUUID(), code: '+-+-', text: '가'.repeat(200)})).status, 201);
+
+    const pub = (await get('/api/stats')).body.wishes;
+    const mine = pub.items.find(w => w.text.startsWith('함께 쓰는'));
+    assert.equal(mine.text, '함께 쓰는 공구함이 있으면 좋겠어요\n\n정말로');
+    assert.equal(mine.code, '+-+-');
+    assert.ok(!('id' in mine), '공개 목록에는 id 없음');
+    assert.ok(pub.items.some(w => w.text === '<b>유형 없이</b>' && w.code === null));
+    assert.ok(!pub.items.some(w => w.text === '다시 보냄'));
+
+    const list = await (await admin('/api/admin/results')).json();
+    const target = list.wishes.items.find(w => w.text.startsWith('함께 쓰는'));
+    assert.equal(target.id, id);
+    assert.equal((await admin('/api/admin/wishes/' + id, 'DELETE', 'wrong')).status, 401);
+    assert.equal((await admin('/api/admin/wishes/' + id, 'DELETE')).status, 200);
+    assert.ok(!(await get('/api/stats')).body.wishes.items.some(w => w.text.startsWith('함께 쓰는')));
 });

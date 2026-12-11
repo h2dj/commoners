@@ -8,6 +8,8 @@ import list from '../api/admin/results/index.js';
 import remove from '../api/admin/results/[id].js';
 import stats from '../api/stats.js';
 import mine from '../api/mine.js';
+import wishes from '../api/wishes.js';
+import removeWish from '../api/admin/wishes/[id].js';
 
 export async function start(port = 0) {
     const pg = new PGlite();
@@ -24,6 +26,9 @@ export async function start(port = 0) {
         if (url.pathname === '/api/admin/results') return list(req, res);
         if (url.pathname === '/api/stats') return stats(req, res);
         if (url.pathname === '/api/mine') return mine(req, res);
+        if (url.pathname === '/api/wishes') return wishes(req, res);
+        const w = url.pathname.match(/^\/api\/admin\/wishes\/([^/]+)$/);
+        if (w) { req.query.id = w[1]; return removeWish(req, res); }
         const m = url.pathname.match(/^\/api\/admin\/results\/([^/]+)$/);
         if (m) { req.query.id = m[1]; return remove(req, res); }
         const file = url.pathname === '/' ? 'index.html' : url.pathname === '/admin' ? 'admin.html' : url.pathname === '/stats' ? 'stats.html' : url.pathname.slice(1);
