@@ -1,4 +1,4 @@
-import {allow, isAdmin, send} from '../../../lib/http.js';
+import {allow, isAdmin, send, storeFailed} from '../../../lib/http.js';
 import {listResults} from '../../../lib/store.js';
 
 export default async function handler(req, res) {
@@ -12,7 +12,6 @@ export default async function handler(req, res) {
     try {
         send(res, 200, await listResults(offset));
     } catch (error) {
-        console.error(error);
-        send(res, 503, {error: '저장소에 연결하지 못했어요. 다시 시도해 주세요.'});
+        storeFailed(res, error);
     }
 }

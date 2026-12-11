@@ -10,7 +10,7 @@ before(async () => { app = await start(); });
 after(() => app.close());
 
 const post = body => fetch(app.url + '/api/results', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
-const admin = (path, method = 'GET', key = KEY) => fetch(app.url + path, {method, headers: {Authorization: 'Bearer ' + key}});
+const admin = (path, method = 'GET', key = KEY) => fetch(app.url + path, {method, headers: {Authorization: 'Bearer ' + encodeURIComponent(key)}});
 const scores = {x: 2, y: -4, z: 0, w: -2};
 
 test('저장·중복·집계·삭제', async () => {
@@ -53,4 +53,38 @@ test('관리자 키 확인', async () => {
     assert.equal((await fetch(app.url + '/api/admin/results')).status, 401);
     assert.equal((await admin('/api/admin/results/' + randomUUID(), 'DELETE', 'wrong')).status, 401);
     assert.equal((await admin('/api/admin/results?offset=-1')).status, 400);
+});
+
+test('공개 집계는 건수만 돌려줌', async () => {
+    const before = await (await fetch(app.url + '/api/stats')).json();
+    assert.equal((await post({id: randomUUID(), nickname: '비공개', scores: {x: 4, y: 4, z: 4, w: 4}})).status, 201);
+    const response = await fetch(app.url + '/api/stats');
+    assert.equal(response.status, 200);
+    const data = await response.json();
+    assert.deepEqual(Object.keys(data).sort(), ['counts', 'total']);
+    assert.equal(data.total, before.total + 1);
+    assert.equal(data.counts['++++'], before.counts['++++'] + 1);
+    assert.equal(Object.keys(data.counts).length, 16);
+    assert.ok(!JSON.stringify(data).includes('비공개'));
+    assert.equal((await fetch(app.url + '/api/stats', {method: 'POST'})).status, 405);
+});
+
+test('관리자 키 설정 문제를 알려 줌', async () => {
+    try {
+        delete process.env.COMMONER_ADMIN_KEY;
+        let r = await admin('/api/admin/results');
+        assert.equal(r.status, 500);
+        assert.match((await r.json()).error, /키가 없어요/);
+        process.env.COMMONER_ADMIN_KEY = 'short';
+        r = await admin('/api/admin/results', 'GET', 'short');
+        assert.equal(r.status, 500);
+        assert.match((await r.json()).error, /너무 짧아요/);
+        process.env.COMMONER_ADMIN_KEY = '  빈고커머너관리자비밀번호2026 \n';
+        assert.equal((await admin('/api/admin/results', 'GET', '빈고커머너관리자비밀번호2026')).status, 200);
+        r = await admin('/api/admin/results', 'GET', '빈고커머너관리자비밀번호2025');
+        assert.equal(r.status, 401);
+        assert.match((await r.json()).error, /맞지 않아요/);
+    } finally {
+        process.env.COMMONER_ADMIN_KEY = KEY;
+    }
 });

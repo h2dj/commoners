@@ -11,15 +11,16 @@ let busy = false;
 async function request(path, method = 'GET') {
     const response = await fetch(path, {
         method,
-        headers: {Authorization: 'Bearer ' + key},
+        headers: {Authorization: 'Bearer ' + encodeURIComponent(key)},
         signal: AbortSignal.timeout(12000),
     });
-    if (response.status === 401) {
-        endSession();
-        throw new Error('관리자 키를 확인해 주세요.');
+    const data = await response.json().catch(() => null);
+    if (response.status === 401 || response.status === 500) endSession();
+    if (!response.ok) {
+        throw new Error(data?.error || '서버 요청에 실패했어요(' + response.status + '). 잠시 후 다시 시도해 주세요.');
     }
-    if (!response.ok) throw new Error('저장소 요청에 실패했어요. 다시 시도해 주세요.');
-    return response.json();
+    if (!data) throw new Error('서버 응답을 읽지 못했어요. 다시 시도해 주세요.');
+    return data;
 }
 
 function endSession() {
@@ -41,7 +42,8 @@ async function run(action) {
         await action();
         statusLine.textContent = '';
     } catch (error) {
-        statusLine.textContent = error.message || '요청을 확인해 주세요.';
+        statusLine.textContent = error.name === 'TimeoutError'
+            ? '서버 응답이 늦어요. 다시 시도해 주세요.' : error.message || '요청을 확인해 주세요.';
     } finally {
         busy = false;
         byId('logout').disabled = false;
