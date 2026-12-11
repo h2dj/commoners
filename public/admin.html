@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빈고 커머너 16유형 운영진</title>
+<style>
+body{font:1rem/1.55 system-ui,sans-serif;background:#f7f5ed;color:#182d26;margin:0}
+main{max-width:66rem;margin:auto;padding:1.5rem}
+section,form{background:white;border:1px solid #ced9cb;border-radius:.8rem;padding:1rem;margin-bottom:1rem}
+button,input{font:inherit;padding:.4rem .65rem;margin:.25rem}
+button{cursor:pointer}button:disabled{cursor:default}
+ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.65rem;padding:0;list-style:none}
+li{background:#edf3e9;padding:.65rem;border-radius:.4rem}
+meter{display:block;width:100%;height:1rem}.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse}th,td{padding:.5rem;text-align:left;border-bottom:1px solid #ced9cb}
+</style>
+</head>
+<body>
+<main>
+<a href="/">참가자 테스트</a>
+<h1>빈고 커머너 16유형 집계</h1>
+<form id="login">
+  <label for="key">관리자 키</label>
+  <input id="key" type="password" required autocomplete="off">
+  <button>조회</button>
+</form>
+<p id="status" role="status"></p>
+<div id="dashboard" hidden>
+  <button id="refresh">새로고침</button><button id="logout">조회 종료</button>
+  <section aria-labelledby="types-heading">
+    <h2 id="types-heading">행사 참가 유형 분포</h2>
+    <p id="total"></p>
+    <ul id="counts"></ul>
+  </section>
+  <section aria-labelledby="records-heading">
+    <h2 id="records-heading">저장 기록</h2>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">저장 시각</th><th scope="col">이름·별명</th><th scope="col">유형</th><th scope="col">자율 / 조율</th><th scope="col">만들기 / 돌보기</th><th scope="col">깊이 / 넓이</th><th scope="col">관계 / 기반</th><th scope="col">관리</th></tr></thead>
+      <tbody id="records"></tbody>
+    </table></div>
+    <p>양수는 앞 방향, 음수는 뒤 방향, 0은 동률입니다.</p>
+    <button id="back">이전</button><span id="range"></span><button id="forward">다음</button>
+  </section>
+</div>
+</main>
+<script src="/admin.js"></script>
+</body>
+</html>

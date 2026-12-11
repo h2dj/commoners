@@ -1,2 +1,83 @@
-# commoners
-커먼즈를 만드는 사람들 유형 검사
+# commoners · 빈고 커머너 16유형
+
+커먼즈를 만드는 사람들 16유형 검사입니다. 참가자 화면(`/`)에서 16문항에 답하면 결과가 나오고, 원하면 행사 공동 집계에 저장합니다. 운영진 화면(`/admin`)에서 관리자 키로 유형 분포와 개별 기록을 보고 삭제할 수 있습니다.
+
+Vercel 무료(Hobby) 요금제와 Neon 무료 Postgres로 비용 없이 운영할 수 있게 구성했습니다.
+
+## 구성
+
+| 경로 | 내용 |
+| --- | --- |
+| `public/` | 참가자·운영진 화면(HTML, JS, 유형 목록). 원본 그대로 |
+| `api/results.js` | `POST /api/results` 결과 저장 |
+| `api/admin/results/index.js` | `GET /api/admin/results?offset=` 집계·기록 조회(관리자 키) |
+| `api/admin/results/[id].js` | `DELETE /api/admin/results/<id>` 기록 삭제(관리자 키) |
+| `lib/` | 입력 검사, DB 연결, 관리자 키 확인 |
+| `vercel.json` | `/admin` 주소, 보안 헤더, 서울 리전(`icn1`) |
+| `local/server.py` | 예전 방식(Python + SQLite) 로컬 실행용. Vercel에는 올라가지 않음 |
+
+저장 규칙은 원본 `server.py`와 같습니다. 무작위 ID, 선택 입력한 이름·별명(40자 이내), 유형 코드, 네 축 점수, 저장 시각만 저장하고 같은 ID로 다시 보내면 한 건으로 처리합니다. 테이블은 첫 요청 때 자동으로 만들어집니다.
+
+## Vercel에 배포하기
+
+준비물: 이 저장소에 접근할 수 있는 GitHub 계정. 신용카드는 필요 없습니다.
+
+### 1. 프로젝트 만들기
+
+1. [vercel.com/signup](https://vercel.com/signup)에서 **Hobby** 를 고르고 **Continue with GitHub** 로 가입합니다.
+2. 대시보드에서 **Add New… → Project** 를 누르고 `h2dj/commoners` 저장소의 **Import** 를 누릅니다. 저장소가 보이지 않으면 **Adjust GitHub App Permissions** 에서 이 저장소 접근을 허용합니다.
+3. 설정은 그대로 둡니다. Framework Preset은 **Other**, Root Directory는 `./`, 빌드 명령은 비워 둡니다.
+4. **Deploy** 를 누릅니다. 첫 배포는 화면만 열리고 저장은 아직 실패합니다. 아래 2~4단계를 마치면 저장됩니다.
+
+### 2. 무료 데이터베이스(Neon Postgres) 연결
+
+1. 프로젝트 화면 위쪽 **Storage** 탭 → **Create Database** → **Neon** (Serverless Postgres) → **Continue**.
+2. 지역은 **Singapore** (서울과 가장 가까운 곳), 요금제는 **Free** 를 고르고 만듭니다.
+3. 연결할 프로젝트로 `commoners` 를 선택하고 Production·Preview·Development 환경을 모두 체크해 **Connect** 합니다. `DATABASE_URL` 환경 변수가 자동으로 추가됩니다.
+
+### 3. 관리자 키 설정
+
+1. 32자 이상의 무작위 키를 만듭니다. Windows PowerShell에서는 아래 명령을 실행합니다(Python 필요).
+
+   ```powershell
+   python -c "import secrets; print(secrets.token_urlsafe(32))"
+   ```
+
+   Python이 없으면 영문 대소문자·숫자·`-`·`_` 로만 된 32자 이상의 문자열을 직접 만들어도 됩니다.
+2. 프로젝트 **Settings → Environment Variables** 에서 Key `COMMONER_ADMIN_KEY`, Value에 만든 키를 넣고 **Save** 합니다. 키는 운영진만 알도록 따로 보관하세요.
+
+### 4. 다시 배포
+
+환경 변수는 새 배포부터 적용됩니다. **Deployments** 탭에서 가장 최근 배포의 **⋯ → Redeploy** 를 누릅니다.
+
+### 5. 확인하고 QR 만들기
+
+1. 배포가 끝나면 `https://<프로젝트이름>.vercel.app/` 주소가 생깁니다. 휴대전화로 검사를 마치고 **공동 집계에 저장** 을 눌러 "행사 집계에 저장했어요."가 나오는지 봅니다.
+2. `https://<프로젝트이름>.vercel.app/admin` 에서 관리자 키를 넣어 기록이 보이는지 확인하고 시험 기록을 삭제합니다.
+3. 참가자 주소로 QR을 만들어 행사에 씁니다. 원하는 도메인이 있으면 **Settings → Domains** 에서 연결할 수 있습니다.
+
+이후 `main` 브랜치에 변경을 올리면 Vercel이 자동으로 다시 배포합니다. 다른 브랜치에 올리면 미리보기 주소가 따로 만들어집니다.
+
+## 운영 메모
+
+- 무료 한도: Vercel Hobby는 개인·비영리 용도, Neon Free는 저장 용량 0.5GB 수준으로 행사 집계에는 충분합니다. 오래 쓰지 않으면 Neon DB가 잠들었다가 첫 요청 때 1~2초 늦게 깨어납니다.
+- 관리자 키를 바꾸려면 환경 변수 값을 바꾼 뒤 Redeploy 합니다.
+- 행사 안내에 보관 기한과 삭제 요청 연락처를 적고, 기한이 지나면 운영진 화면에서 기록을 지우거나 Neon 콘솔(Storage 탭 → Open in Neon)에서 `DELETE FROM results;` 를 실행합니다. 행사별로 기록을 나누려면 행사마다 Vercel 프로젝트와 DB를 따로 만드세요.
+- 문항별 답변은 기기에서 채점하며 서버로 보내지 않습니다.
+
+## 개발
+
+```bash
+npm install
+npm test
+```
+
+테스트는 Neon 대신 메모리 안의 Postgres(PGlite)로 API 저장·중복·집계·삭제·입력 검사·관리자 키를 확인합니다.
+
+Python만으로 로컬에서 띄우려면 `local/server.py` 를 씁니다(SQLite 사용).
+
+```powershell
+$env:COMMONER_ADMIN_KEY = python -c "import secrets; print(secrets.token_urlsafe(32))"
+$env:COMMONER_ADMIN_KEY
+python local/server.py
+```
