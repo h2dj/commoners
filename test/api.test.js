@@ -61,7 +61,7 @@ test('공개 집계는 건수만 돌려줌', async () => {
     const response = await fetch(app.url + '/api/stats');
     assert.equal(response.status, 200);
     const data = await response.json();
-    assert.deepEqual(Object.keys(data).sort(), ['counts', 'people', 'total', 'wishes']);
+    assert.deepEqual(Object.keys(data).sort(), ['counts', 'people', 'tag', 'tags', 'total', 'wishes']);
     assert.deepEqual(Object.keys(data.people).sort(), ['counts', 'total']);
     assert.equal(data.total, before.total + 1);
     assert.equal(data.counts['++++'], before.counts['++++'] + 1);
@@ -175,4 +175,46 @@ test('빈고에 바라는 한 가지', async () => {
     assert.equal((await admin('/api/admin/wishes/' + id, 'DELETE', 'wrong')).status, 401);
     assert.equal((await admin('/api/admin/wishes/' + id, 'DELETE')).status, 200);
     assert.ok(!(await get('/api/stats')).body.wishes.items.some(w => w.text.startsWith('함께 쓰는')));
+});
+
+test('행사 태그별 분포', async () => {
+    const tagged = (code, tag, device = randomUUID()) => post({id: randomUUID(), nickname: '', scores: all(code), device_id: device, tag});
+    assert.equal((await tagged('++++', ' #빈고 송년회 ')).status, 201);
+    assert.equal((await tagged('++++', '빈고송년회')).status, 201);
+    assert.equal((await tagged('----', '#빈고송년회')).status, 201);
+    assert.equal((await tagged('----', 'Other-Event')).status, 201);
+    assert.equal((await tagged('-+-+', '')).status, 201);
+    // 같은 기기에서 두 번: 나의 유형은 하나
+    const device = randomUUID();
+    await tagged('+-+-', '빈고송년회', device);
+    await tagged('-+-+', '빈고송년회', device);
+    assert.equal((await post({id: randomUUID(), nickname: '', scores, tag: '가'.repeat(31)})).status, 400);
+    assert.equal((await post({id: randomUUID(), nickname: '', scores, tag: 5})).status, 400);
+    assert.equal((await post({id: randomUUID(), nickname: '', scores, tag: 'a\u0007'})).status, 400);
+
+    const event = (await get('/api/stats?tag=' + encodeURIComponent('#빈고 송년회'))).body;
+    assert.equal(event.tag, '빈고송년회');
+    assert.equal(event.total, 5);
+    assert.equal(event.counts['++++'], 2);
+    assert.equal(event.counts['----'], 1);
+    assert.equal(event.people.total, 4);
+    assert.equal(event.people.counts['+-+-'], 1, '고르지 않으면 처음 결과');
+    assert.equal(event.people.counts['-+-+'], 0);
+    const other = (await get('/api/stats?tag=other-event')).body;
+    assert.equal(other.total, 1);
+    const tags = (await get('/api/stats')).body.tags;
+    assert.deepEqual(tags.find(t => t.tag === '빈고송년회'), {tag: '빈고송년회', count: 5});
+    assert.ok(tags.some(t => t.tag === 'other-event'));
+    assert.ok(!tags.some(t => t.tag === '' || t.tag === null));
+    assert.equal((await get('/api/stats?tag=' + '가'.repeat(31))).status, 400);
+
+    // 바라는 글도 태그별로
+    assert.equal((await sendWish({id: randomUUID(), code: '++++', text: '송년회 바람', tag: '빈고송년회'})).status, 201);
+    assert.equal((await sendWish({id: randomUUID(), code: '++++', text: '다른 행사 바람', tag: 'other-event'})).status, 201);
+    const wishes = (await get('/api/stats?tag=빈고송년회')).body.wishes;
+    assert.deepEqual(wishes.items.map(w => w.text), ['송년회 바람']);
+    assert.equal(wishes.items[0].tag, '빈고송년회');
+    // 운영진 기록에 태그 표시
+    const records = (await (await admin('/api/admin/results')).json()).records;
+    assert.ok(records.some(r => r.tag === 'other-event'));
 });

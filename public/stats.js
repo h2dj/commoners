@@ -6,6 +6,7 @@ let types;
 let busy = false;
 let latest;
 let view = 'people';
+let tag = new URLSearchParams(location.search).get('tag') ?? '';
 const UNITS = {people: '명', all: '건'};
 const NOTES = {
     people: '한 사람(기기)마다 고른 "나의 유형" 하나만 셉니다. 여러 번 검사하고 고르지 않았다면 처음 저장한 결과로 셉니다.',
@@ -82,6 +83,15 @@ function renderWishes(wishes) {
     }));
 }
 
+function renderTags(tags) {
+    const select = byId('tag-select');
+    const list = tag && !tags.some(t => t.tag === tag) ? [{tag, count: 0}, ...tags] : tags;
+    select.replaceChildren(new Option('모든 행사', ''), ...list.map(t => new Option('#' + t.tag + ' (' + t.count + ')', t.tag)));
+    select.value = tag;
+    byId('title').textContent = tag ? '#' + tag + ' 커머너 분포' : '우리 행사의 커머너 분포';
+    document.title = (tag ? '#' + tag + ' · ' : '') + '커머너 16유형 | 참가자 유형 분포';
+}
+
 async function load() {
     if (busy) return;
     busy = true;
@@ -92,10 +102,12 @@ async function load() {
             if (!response.ok) throw new Error('유형 목록을 불러오지 못했어요.');
             types = await response.json();
         }
-        const response = await fetch('/api/stats', {signal: AbortSignal.timeout(12000)});
+        const response = await fetch('/api/stats' + (tag ? '?tag=' + encodeURIComponent(tag) : ''), {signal: AbortSignal.timeout(12000)});
         const data = await response.json().catch(() => null);
         if (!response.ok || !data) throw new Error(data?.error || '집계를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
         latest = data;
+        tag = data.tag ?? '';
+        renderTags(data.tags ?? []);
         render();
         renderWishes(data.wishes);
         byId('updated').textContent = '마지막 갱신 ' + new Date().toLocaleTimeString('ko-KR');
@@ -108,6 +120,14 @@ async function load() {
 }
 
 byId('refresh').addEventListener('click', load);
+byId('tag-select').addEventListener('change', event => {
+    tag = event.target.value;
+    const url = new URL(location.href);
+    if (tag) url.searchParams.set('tag', tag);
+    else url.searchParams.delete('tag');
+    history.replaceState(null, '', url);
+    load();
+});
 
 const tabs = [byId('tab-people'), byId('tab-all')];
 function select(tab) {

@@ -23,7 +23,7 @@ export default async function handler(req, res) {
         return;
     }
     try {
-        send(res, 200, {...await listResults(offset), wishes: await listWishes(true)});
+        send(res, 200, {...await listResults(offset), wishes: await listWishes({withId: true})});
     } catch (error) {
         storeFailed(res, error);
     }

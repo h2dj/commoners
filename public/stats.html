@@ -33,6 +33,7 @@ h2{font-size:20px;margin:0 0 12px}
 button{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid #d79932;outline-offset:2px}
 a{color:var(--green)}
+.filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px}.filter label{font-weight:800}.filter select{font:inherit;font-weight:700;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);max-width:100%}.filter select:focus-visible{outline:3px solid #d79932;outline-offset:2px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.tabs [role=tab]{border-radius:999px;padding:10px 18px;font-size:16px}.tabs [aria-selected=true]{background:var(--green);color:#fff}
 .empty{color:var(--muted)}
 .wish-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -47,9 +48,14 @@ a{color:var(--green)}
 <body>
 <main>
 <header>
-  <div><div class="kicker">COMMONING · 16 TYPES</div><h1>우리 행사의 커머너 분포</h1></div>
+  <div><div class="kicker">COMMONING · 16 TYPES</div><h1 id="title">우리 행사의 커머너 분포</h1></div>
   <p class="total" id="total" aria-live="polite"></p>
 </header>
+<div class="filter">
+  <label for="tag-select">행사 태그</label>
+  <select id="tag-select"><option value="">모든 행사</option></select>
+  <span class="sub">참가자들이 결과를 저장할 때 같은 태그를 적으면, 그 행사 참가자들만 모아 볼 수 있어요.</span>
+</div>
 <div class="tabs" role="tablist" aria-label="집계 기준">
   <button type="button" role="tab" id="tab-people" aria-controls="board" aria-selected="true">나의 유형 (1인 1개)</button>
   <button type="button" role="tab" id="tab-all" aria-controls="board" aria-selected="false" tabindex="-1">전체 검사 결과</button>
