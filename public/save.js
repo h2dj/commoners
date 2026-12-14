@@ -5,6 +5,30 @@ const saveName = document.getElementById('nickname');
 const saveButton = document.getElementById('save-button');
 const saveStatus = document.getElementById('save-status');
 const DEVICE_KEY = 'commoner-device-id';
+const TAG_KEY = 'commoner-event-tag';
+const tagInput = document.getElementById('event-tag');
+
+// 행사 태그: 주소의 ?tag= 값을 먼저 쓰고, 없으면 이 기기에서 마지막에 쓴 태그를 채워 둡니다.
+const tagFromUrl = new URLSearchParams(location.search).get('tag');
+function rememberTag(tag) {
+    try {
+        if (tag) localStorage.setItem(TAG_KEY, tag);
+        else localStorage.removeItem(TAG_KEY);
+    } catch {}
+}
+function initialTag() {
+    if (tagFromUrl) {
+        rememberTag(tagFromUrl.trim());
+        return tagFromUrl.trim();
+    }
+    try {
+        return localStorage.getItem(TAG_KEY) ?? '';
+    } catch {
+        return '';
+    }
+}
+// 서버와 같은 규칙: 앞의 #과 공백을 없애고 영문은 소문자로
+const eventTag = () => tagInput.value.normalize('NFC').replace(/\s+/g, '').replace(/^#+/, '').toLowerCase();
 let currentResult;
 
 // 같은 기기(브라우저)에서 저장한 결과를 묶기 위한 무작위 번호. 개인 정보와 연결하지 않습니다.
@@ -24,6 +48,8 @@ function deviceId(create) {
 function prepareSave(scores) {
     currentResult = {scores};
     saveForm.reset();
+    tagInput.value = initialTag();
+    tagInput.disabled = false;
     saveName.disabled = false;
     saveButton.disabled = false;
     saveStatus.textContent = '';
@@ -37,10 +63,13 @@ saveForm.addEventListener('submit', async (event) => {
     if (!result || saveButton.disabled) return;
     saveButton.disabled = true;
     saveName.disabled = true;
+    tagInput.disabled = true;
     saveStatus.textContent = '저장 중…';
     try {
         result.id ??= crypto.randomUUID();
         const body = {id: result.id, scores: result.scores, nickname: saveName.value.trim()};
+        result.tag = eventTag();
+        if (result.tag) body.tag = result.tag;
         const device = deviceId(true);
         if (device) body.device_id = device;
         const response = await fetch('/api/results', {
@@ -53,13 +82,19 @@ saveForm.addEventListener('submit', async (event) => {
         if (!response.ok || !data.saved) throw new Error(data.error);
         if (result === currentResult) {
             result.saved = true;
-            saveStatus.textContent = '행사 집계에 저장했어요.';
+            rememberTag(result.tag);
+            const link = document.createElement('a');
+            link.href = '/stats' + (result.tag ? '?tag=' + encodeURIComponent(result.tag) : '');
+            link.textContent = result.tag ? '#' + result.tag + ' 참가자 분포 보기 →' : '모두의 분포 보기 →';
+            link.className = 'inline-link';
+            saveStatus.replaceChildren('행사 집계에 저장했어요. ', link);
             loadMine();
         }
     } catch (error) {
         if (result !== currentResult) return;
         saveName.disabled = false;
         saveButton.disabled = false;
+        tagInput.disabled = false;
         saveStatus.textContent = error instanceof Error && error.message.includes('확인해')
             ? error.message : '저장을 확인하지 못했어요. 같은 화면에서 다시 눌러 주세요.';
     }
@@ -205,6 +240,8 @@ wishForm.addEventListener('submit', async event => {
     try {
         wish.id ??= crypto.randomUUID();
         const body = {id: wish.id, code: wish.code, text};
+        wish.tag ??= currentResult?.tag ?? eventTag();
+        if (wish.tag) body.tag = wish.tag;
         const device = deviceId(true);
         if (device) body.device_id = device;
         const response = await fetch('/api/wishes', {
@@ -218,7 +255,7 @@ wishForm.addEventListener('submit', async event => {
         if (wish !== currentWish) return;
         wishButton.hidden = true;
         const link = document.createElement('a');
-        link.href = '/stats#wishes';
+        link.href = '/stats' + (wish.tag ? '?tag=' + encodeURIComponent(wish.tag) : '') + '#wishes';
         link.textContent = '공개 집계에서 모두의 바람 보기 →';
         link.style.color = 'var(--green)';
         link.style.fontWeight = '700';
