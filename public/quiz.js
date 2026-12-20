@@ -37,6 +37,36 @@ const TYPES={
 "---+":{"name": "돌봄의 징검다리", "icon": "🤝", "desc": "공동체들이 자원과 책임을 오래 나누도록 연결합니다. 사람들의 관계·신뢰·대화를 중심에 놓습니다.", "mission": "함께할 사람 한 명에게 먼저 연락해 필요한 것을 묻고, 서로 할 수 있는 작은 일을 찾아보세요.", "talk": "우리의 방식과 반대편 선택이 결합하면 어떤 일이 더 잘될까요?", "traits": ["조율", "돌보기", "넓이", "관계"]},
 "----":{"name": "커먼즈의 관리자", "icon": "🗂️", "desc": "공동체들이 자원과 책임을 오래 나누도록 연결합니다. 함께 쓸 수 있는 자원·도구·규칙을 중심에 놓습니다.", "mission": "우리 모임이 함께 쓰는 자원이나 운영 규칙 하나를 찾아, 누구나 이용하기 쉽게 정리해 보세요.", "talk": "우리의 방식과 반대편 선택이 결합하면 어떤 일이 더 잘될까요?", "traits": ["조율", "돌보기", "넓이", "기반"]}
 };
+// 유형 설명 창 보강: 「2026 빈고 활동가대회 · 커머너 16유형」 발표자료 기준
+const DETAILS={
+"++++":{quote:"우리끼리 한번 해볼까?",about:"주변 사람들의 작은 필요를 발견하면 직접 행동에 옮깁니다. 거창한 계획보다 친구 몇 명과 재미있는 일을 시작하는 데 강합니다.",strengths:"친밀한 관계 · 빠른 시작 · 소규모 실험",caution:"일이 커지면 운영 부담이 커지고, 가까운 사람들끼리만 활동할 수 있습니다.",person:"키키",source:"《마녀 배달부 키키》",why:"낯선 동네에서 자신의 일을 시작하는 모습"},
+"+++-":{quote:"필요한 게 없으면 만들면 되지!",about:"불편한 문제를 보면 직접 해결할 도구와 구조를 만듭니다. 주변 공동체의 생활을 편리하게 하는 기술자이자 발명가입니다.",strengths:"문제 해결 · 제작 능력 · 실용적 창의성",caution:"의견을 듣기 전에 해결책부터 만들고, 다른 사람이 쓰기 어려울 수도 있습니다.",person:"월레스",source:"《월레스와 그로밋》",why:"기발하지만 때로 복잡한 발명"},
+"++-+":{quote:"저쪽에도 재미있는 사람들이 있대!",about:"새로운 사람과 장소를 만나며 뜻밖의 가능성을 발견합니다. 낯선 사람들 사이에서 새로운 협력이 시작되도록 돕습니다.",strengths:"모험심 · 새로운 관계 · 경계 넘기",caution:"여러 일을 시작하지만 끝까지 정착하지 못할 수 있습니다.",person:"모아나",source:"《모아나》",why:"익숙한 경계를 넘어서 만나는 새로운 세계"},
+"++--":{quote:"이 도구를 모두가 쓰면 어떨까?",about:"새로운 기술과 자원을 발견하고 여러 공동체가 활용할 방법을 찾습니다. 좋은 도구를 독점하지 않고 공유하고 싶어 합니다.",strengths:"정보 탐색 · 기술 응용 · 확장성",caution:"도구를 자주 바꾸고 이용자의 적응 속도를 놓칠 수 있습니다.",person:"팀 버너스리",source:"웹 창시자",why:"개방된 웹과 공유 표준을 강조한 활동"},
+"+-++":{quote:"괜찮아? 내가 옆에 있을게.",about:"누군가 힘들어하는 것을 지나치지 못합니다. 공식적인 역할 없이도 먼저 안부를 묻고 챙깁니다.",strengths:"공감 · 환대 · 신뢰 · 세심한 돌봄",caution:"남을 돌보다 자신이 지치고, 가까운 사람에게 관심이 쏠릴 수 있습니다.",person:"샘와이즈 갬지",source:"《반지의 제왕》",why:"친구 곁에서 묵묵히 힘이 되어 줌"},
+"+-+-":{quote:"고장 났네? 내가 한번 볼게.",about:"망가진 물건과 불편한 공간, 멈춰 선 시스템을 발견하면 직접 고칩니다. 공동체의 숨은 유지 노동을 담당합니다.",strengths:"실용성 · 책임감 · 문제 해결 · 꾸준함",caution:"혼자 일을 떠안고 구조적인 원인을 놓칠 수 있습니다.",person:"밥 아저씨",source:"《뚝딱뚝딱 밥 아저씨》",why:"필요한 곳에서 고치고 해결함"},
+"+--+":{quote:"멀리 있어도 서로를 잊지 않도록!",about:"소식이 끊긴 사람들에게 먼저 연락하고, 떨어져 있는 공동체 사이에 따뜻한 이야기를 전합니다.",strengths:"소통 · 정서적 연결 · 공감의 확산",caution:"너무 많은 이야기를 들으며 감정적으로 소진될 수 있습니다.",person:"프레드 로저스",source:"어린이 방송인",why:"존중과 따뜻한 관심을 널리 전달"},
+"+---":{quote:"급한 일이지? 필요한 자원을 찾아볼게!",about:"다른 공동체에 어려움이 생기면 기술·물건·자원·정보를 활용해 빠르게 도움을 줍니다.",strengths:"위기 대응 · 자원 동원 · 실무 지원",caution:"긴급한 문제 해결 뒤 관계 관리가 부족할 수 있습니다.",person:"베이맥스",source:"《빅 히어로》",why:"필요한 상황에 기능과 기술로 대응"},
+"-+++":{quote:"다 같이 모여서 이야기해 보자.",about:"구성원이 자신의 의견을 이야기하고 함께 새로운 활동을 기획하도록 돕습니다.",strengths:"회의 진행 · 참여 촉진 · 합의 · 공동기획",caution:"모두의 동의를 구하려다 결정이 늦어질 수 있습니다.",person:"제인 애덤스",source:"헐하우스 공동설립자",why:"주민과 교육·사회개혁 활동 조직"},
+"-++-":{quote:"살기 좋은 마을을 같이 설계하자.",about:"사람들의 필요를 듣고 함께 이용할 공간과 제도를 설계합니다. 운영의 지속가능성까지 생각합니다.",strengths:"체계적 기획 · 공간 설계 · 자원 배분",caution:"계획이 치밀해 시작이 늦어지고 돌발적 활동에 불편함을 느낄 수 있습니다.",person:"제인 제이콥스",source:"도시 사상가",why:"주민의 생활과 관계에서 도시를 이해"},
+"-+-+":{quote:"우리가 만나면 재미있는 일이 생길 거야.",about:"서로 다른 공동체가 함께할 이유를 발견하고 연합과 협력을 추진합니다.",strengths:"네트워킹 · 연대 조직 · 공동 목표 형성",caution:"다양한 요구를 조율하느라 너무 많은 회의와 약속에 묶일 수 있습니다.",person:"간달프",source:"《반지의 제왕》",why:"서로 다른 집단을 공동의 목표로 연결"},
+"-+--":{quote:"우리 모두가 함께 쓸 구조를 만들자.",about:"여러 공동체가 함께 이용할 기금·플랫폼·시설·규칙을 설계합니다.",strengths:"제도 설계 · 거버넌스 · 확장 · 지속가능성",caution:"복잡한 구조에 몰두하다 개인의 감정과 경험을 놓칠 수 있습니다.",person:"엘리너 오스트롬",source:"공유자원 연구자",why:"공동의 자원 관리 제도의 가능성"},
+"--++":{quote:"천천히 가도 괜찮아. 함께 가자.",about:"구성원들의 관계가 오래 지속되도록 보살피고 갈등 속에서 관계를 회복하도록 돕습니다.",strengths:"갈등 조정 · 신뢰 형성 · 돌봄 조직화",caution:"갈등을 명확히 드러내거나 결단하는 데 어려움을 느낄 수 있습니다.",person:"미스터 로저스",source:"《미스터 로저스 네이버후드》",why:"감정과 차이 존중"},
+"--+-":{quote:"함께 쓰는 것은 함께 잘 관리해야지.",about:"공동체의 회계·공간·물품·운영규칙을 꼼꼼히 관리하며 지속가능한 일상의 중심을 잡습니다.",strengths:"꼼꼼함 · 재정 관리 · 책임 분담 · 안정성",caution:"변화를 조심스러워하고 작은 규정 위반에도 스트레스를 받을 수 있습니다.",person:"헤르미온느 그레인저",source:"《해리 포터》",why:"규칙과 지식으로 공동의 목표 지원"},
+"---+":{quote:"도움이 필요한 사람과 도울 사람을 잇자.",about:"서로 다른 공동체 사이에서 돌봄과 상호부조의 관계를 조직합니다.",strengths:"상호부조 · 협력적 돌봄 · 연결과 조정",caution:"사람들의 어려움을 떠안아 감정적·시간적 부담이 커질 수 있습니다.",person:"왕가리 마타이",source:"환경운동가",why:"생활과 환경 돌봄을 폭넓은 주민 참여로 연결"},
+"----":{quote:"누구나 공정하게 이용할 수 있도록!",about:"여러 공동체가 함께 쓰는 자원과 제도가 안정적으로 작동하도록 관리합니다.",strengths:"투명성 · 규칙 관리 · 체계화 · 공정성",caution:"예외 상황에 유연하게 대응하기 어렵고 절차가 복잡해질 수 있습니다.",person:"미네르바 맥고나걸",source:"《해리 포터》",why:"규칙과 공동체 질서·보호"}};
+// 다른 유형이 만나면: [유형 A, 유형 B, 함께 만들 수 있는 것, A의 말, B의 말]
+const PAIRS=[
+["++++","--+-","아이디어를 오래가는 사업으로","일단 해 보자!","예산부터 보자!"],
+["+++-","+-++","누구나 쉽게 이용하는 생활 도구","기능을 추가하자!","사람들이 어려워해!"],
+["++-+","----","여러 공동체의 공유 플랫폼","열어 두자!","규칙이 필요해!"],
+["++--","--++","기술을 활용한 공동체 돌봄","앱으로 해결하자!","직접 만나야지!"],
+["-+++","+---","긴급 문제를 해결하는 공동행동","의견을 모아 보자!","지금 움직여야 해!"],
+["-+-+","+-+-","지역 순회 수리·공유 활동","다음 지역으로!","여기 마무리부터!"],
+["-++-","+--+","주민이 함께 만드는 커뮤니티 공간","공간 구조부터!","이야기를 듣자!"],
+["-+--","---+","공동체 간 상호부조 기금","제도를 만들자!","사람부터 만나자!"]];
+function partnerOf(code){for(const [a,b,project,sayA,sayB] of PAIRS){if(a===code)return{code:b,project,mine:sayA,theirs:sayB};if(b===code)return{code:a,project,mine:sayB,theirs:sayA}}return null}
+
 const AXES=[{id:'x',a:'자율',b:'조율',meaning:'먼저 해보기 / 함께 결정하기'},{id:'y',a:'만들기',b:'돌보기',meaning:'새로 만들기 / 오래 이어가기'},{id:'z',a:'깊이',b:'넓이',meaning:'가까운 관계 / 공동체 밖 연결'},{id:'w',a:'관계',b:'기반',meaning:'신뢰와 협력 / 자원과 운영 체계'}];
 let index=0,answers=Array(QUESTIONS.length).fill(null),lastText='';const $=id=>document.getElementById(id);
 function show(target){['intro','quiz','result'].forEach(k=>$(k).classList.toggle('hidden',k!==target));window.scrollTo({top:0,behavior:'auto'})}
@@ -46,6 +76,6 @@ function result(){let scores=calculate();let code=['x','y','z','w'].map(a=>score
 $('start').addEventListener('click',()=>{index=0;answers.fill(null);render();show('quiz')});$('home').addEventListener('click',()=>{if(answers.some(a=>a!==null)&&!confirm('지금까지 고른 답이 지워져요. 처음 화면으로 돌아갈까요?'))return;answers.fill(null);index=0;show('intro')});$('previous').addEventListener('click',()=>{if(index>0){index--;render()}});$('next').addEventListener('click',()=>{if(answers[index]===null)return;if(index<QUESTIONS.length-1){index++;render()}else result()});$('restart').addEventListener('click',()=>{answers.fill(null);index=0;show('intro')});$('print').addEventListener('click',()=>window.print());$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('copy-status').textContent='결과를 복사했어요.'}catch(e){const area=document.createElement('textarea');area.value=lastText;document.body.append(area);area.select();try{document.execCommand('copy');$('copy-status').textContent='결과를 복사했어요.'}catch(err){$('copy-status').textContent='복사가 안 되면 화면의 내용을 선택해 복사해 주세요.'}area.remove()}});
 
 function codeLabel(code){return code.split('').map((s,i)=>s==='+'?AXES[i].a:AXES[i].b).join(' · ')}
-function showType(code,mine){const t=TYPES[code];$('type-icon').textContent=t.icon;$('type-name').textContent=t.name;$('type-mine').hidden=code!==mine;$('type-code').textContent='유형 코드 '+codeLabel(code);$('type-desc').textContent=t.desc;$('type-traits').replaceChildren(...t.traits.map(v=>{const chip=document.createElement('span');chip.className='chip';chip.textContent=v;return chip}));$('type-mission').textContent=t.mission;$('type-talk').textContent=t.talk;$('type-dialog').showModal()}
+function showType(code,mine){const t=TYPES[code],d=DETAILS[code],p=partnerOf(code);$('type-icon').textContent=t.icon;$('type-name').textContent=t.name;$('type-mine').hidden=code!==mine;$('type-code').textContent='유형 코드 '+codeLabel(code);$('type-quote').textContent='“'+d.quote+'”';$('type-desc').textContent=d.about;$('type-traits').replaceChildren(...t.traits.map(v=>{const chip=document.createElement('span');chip.className='chip';chip.textContent=v;return chip}));$('type-strengths').textContent=d.strengths;$('type-caution').textContent=d.caution;$('type-person').textContent=d.person;$('type-person-from').textContent=d.source+' — '+d.why;const pt=TYPES[p.code];$('type-partner').textContent=pt.icon+' '+pt.name;$('type-partner').onclick=()=>showType(p.code,mine);$('type-project').textContent=p.project;$('type-tension').textContent=t.name+' “'+p.mine+'” ↔ '+pt.name+' “'+p.theirs+'”';$('type-mission').textContent=t.mission;$('type-talk').textContent=t.talk;const dialog=$('type-dialog');if(!dialog.open)dialog.showModal();dialog.scrollTop=0;$('type-close').focus()}
 $('type-close').addEventListener('click',()=>$('type-dialog').close());
 $('type-dialog').addEventListener('click',e=>{if(e.target===$('type-dialog'))$('type-dialog').close()});
