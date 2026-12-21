@@ -14,7 +14,7 @@ import removeWish from '../api/admin/wishes/[id].js';
 export async function start(port = 0) {
     const pg = new PGlite();
     useDatabase(async (text, params) => (await pg.query(text, params)).rows);
-    const types = {html: 'text/html', js: 'text/javascript', json: 'application/json'};
+    const types = {html: 'text/html', js: 'text/javascript', json: 'application/json', css: 'text/css'};
     const server = createServer(async (req, res) => {
         const url = new URL(req.url, 'http://x');
         req.query = Object.fromEntries(url.searchParams);
