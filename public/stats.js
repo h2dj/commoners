@@ -4,6 +4,7 @@ const byId = id => document.getElementById(id);
 const AXES = [['자율', '조율'], ['만들기', '돌보기'], ['깊이', '넓이'], ['관계', '기반']];
 let types;
 let busy = false;
+let lastOpened = null;
 let latest;
 let view = 'people';
 let tag = new URLSearchParams(location.search).get('tag') ?? '';
@@ -29,6 +30,7 @@ function render() {
     byId('tab-note').textContent = NOTES[view];
     byId('total').replaceChildren(view === 'people' ? '참여한 사람 ' : '저장된 결과 ', el('b', '', String(total)), unit);
     const max = Math.max(0, ...Object.values(counts));
+    const focused = document.activeElement?.closest?.('#types button')?.dataset.code;
     byId('types').replaceChildren(...Object.entries(types).map(([code, name]) => {
         const n = counts[code] ?? 0;
         const item = el('li', n > 0 && n === max ? 'top' : '');
@@ -40,9 +42,17 @@ function render() {
         fill.style.width = (max ? n / max * 100 : 0) + '%';
         bar.append(fill);
         bar.setAttribute('aria-hidden', 'true');
-        item.append(title, el('div', 'sub', label), bar);
+        // 누르면 참가자 화면과 같은 유형 설명 창(types.js)
+        const button = el('button', 'type-card');
+        button.type = 'button';
+        button.dataset.code = code;
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.addEventListener('click', () => { lastOpened = code; showType(code, null); });
+        button.append(title, el('div', 'sub', label), bar);
+        item.append(button);
         return item;
     }));
+    if (focused) byId('types').querySelector(`[data-code="${focused}"]`)?.focus();
     byId('axes').replaceChildren(...AXES.map(([a, b], i) => {
         let front = 0;
         for (const [code, n] of Object.entries(counts)) if (code[i] === '+') front += n;
@@ -120,6 +130,10 @@ async function load() {
 }
 
 byId('refresh').addEventListener('click', load);
+// 자동 갱신으로 카드가 새로 그려져도, 설명 창을 닫으면 누른 카드로 초점을 돌려 줍니다.
+typeDialog().addEventListener('close', () => {
+    if (lastOpened) byId('types').querySelector(`[data-code="${lastOpened}"]`)?.focus();
+});
 byId('tag-select').addEventListener('change', event => {
     tag = event.target.value;
     const url = new URL(location.href);

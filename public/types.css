@@ -1,0 +1,29 @@
+/* 유형 설명 창: 참가자 화면(/)과 공개 집계(/stats) 공용 */
+dialog.type-dialog{width:min(560px,calc(100% - 26px));max-height:calc(100% - 26px);border:0;border-radius:20px;padding:0;color:var(--ink);box-shadow:0 18px 60px #0b231833;font-size:16px;line-height:1.7}
+dialog.type-dialog::backdrop{background:#1b2f2766}
+.type-dialog .inner{padding:clamp(20px,4vw,28px)}
+.type-dialog .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.type-dialog h2{margin:0;font-size:clamp(22px,4.5vw,28px);line-height:1.35;letter-spacing:-.03em}
+.type-dialog h3{font-size:16px;margin:18px 0 4px}
+.type-dialog p{margin-top:0}
+.type-dialog .type-icon{font-size:43px;line-height:1.4}
+.type-dialog .type-code{font-size:13px;font-weight:800;color:var(--green);letter-spacing:.1em}
+.type-dialog .fine{font-size:13px;color:var(--muted)}
+.type-dialog .chips{display:flex;flex-wrap:wrap;gap:7px}
+.type-dialog .chip{background:#e9f1e9;border-radius:30px;padding:6px 11px;font-size:13px;font-weight:700}
+.type-dialog .mine{display:inline-block;background:var(--green);color:#fff;border-radius:30px;padding:3px 10px;font-size:12px;font-weight:800;margin-bottom:6px}
+.type-dialog .mine[hidden]{display:none}
+.type-dialog .close{font:inherit;font-size:22px;line-height:1;background:#eef3ee;border:0;border-radius:50%;width:40px;height:40px;cursor:pointer;flex:none;color:var(--ink)}
+.type-dialog .quote{font-size:19px;font-weight:800;line-height:1.5;color:var(--green);margin:4px 0 10px}
+.type-dialog .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.type-dialog .box{border-radius:14px;padding:4px 14px 2px;border:1px solid var(--line)}
+.type-dialog .box h3{margin-top:10px;font-size:14px}
+.type-dialog .box p{margin-bottom:10px}
+.type-dialog .good{background:#edf6ef}
+.type-dialog .care{background:#fbf6e8;border-color:#eadbb2}
+.type-dialog .person{background:#f5f3fb;border-color:#ddd6ee;margin-top:10px}
+.type-dialog .person-name{font-size:18px;font-weight:800;margin-bottom:2px!important}
+.type-dialog .partner{font:inherit;font-weight:800;color:var(--green);background:#e9f5ee;border:1px solid #b9d7c3;border-radius:30px;padding:6px 14px;cursor:pointer}
+.type-dialog .close:focus-visible,.type-dialog .partner:focus-visible{outline:3px solid #d79932;outline-offset:2px}
+.type-dialog .disclaimer{margin-top:18px}
+@media(max-width:520px){.type-dialog .duo{grid-template-columns:1fr}}
