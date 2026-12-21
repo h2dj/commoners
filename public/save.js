@@ -6,6 +6,7 @@ const saveButton = document.getElementById('save-button');
 const saveStatus = document.getElementById('save-status');
 const DEVICE_KEY = 'commoner-device-id';
 const TAG_KEY = 'commoner-event-tag';
+const LAST_KEY = 'commoner-last-result';
 const tagInput = document.getElementById('event-tag');
 
 // 행사 태그: 주소의 ?tag= 값을 먼저 쓰고, 없으면 이 기기에서 마지막에 쓴 태그를 채워 둡니다.
@@ -55,6 +56,63 @@ function prepareSave(scores) {
     saveStatus.textContent = '';
     renderMine(null);
     prepareWish(scores);
+    rememberResult(scores);
+}
+
+// ── 다시 온 사람에게 공개 통계 링크 ──────────────────────────
+// 검사를 마치면 이 기기에 마지막 유형만 기억해 두고, 다음에 첫 화면에서 보여 줍니다.
+function rememberResult(scores) {
+    const code = ['x', 'y', 'z', 'w'].map(axis => (scores[axis] >= 0 ? '+' : '-')).join('');
+    try {
+        localStorage.setItem(LAST_KEY, JSON.stringify({code, at: new Date().toISOString()}));
+    } catch {}
+    renderReturning();
+}
+
+function renderReturning() {
+    const box = document.getElementById('returning');
+    let last = null;
+    try {
+        last = JSON.parse(localStorage.getItem(LAST_KEY) ?? 'null');
+    } catch {}
+    const type = last && typeof TYPES === 'object' && TYPES[last.code];
+    box.hidden = !type;
+    if (!type) {
+        box.replaceChildren();
+        return;
+    }
+    let tag = tagFromUrl ?? '';
+    try {
+        tag ||= localStorage.getItem(TAG_KEY) ?? '';
+    } catch {}
+    tag = tag.normalize('NFC').replace(/\s+/g, '').replace(/^#+/, '').toLowerCase();
+    const heading = document.createElement('h2');
+    heading.textContent = '다시 오셨네요! 모두의 분포를 확인해 보세요';
+    const when = new Date(last.at);
+    const text = document.createElement('p');
+    text.className = 'muted';
+    text.append('지난 결과: ');
+    const mine = document.createElement('b');
+    mine.textContent = type.icon + ' ' + type.name;
+    text.append(mine, Number.isNaN(when.getTime()) ? '' : ' (' + when.toLocaleDateString('ko-KR', {month: 'long', day: 'numeric'}) + ')');
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const link = (href, label, alt) => {
+        const a = document.createElement('a');
+        a.className = 'btn' + (alt ? ' alt' : '');
+        a.href = href;
+        a.textContent = label;
+        return a;
+    };
+    if (tag) actions.append(link('/stats?tag=' + encodeURIComponent(tag), '#' + tag + ' 분포 보기 →'));
+    actions.append(link('/stats', tag ? '전체 공개 통계' : '공개 통계 보기 →', Boolean(tag)));
+    const again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'btn alt';
+    again.textContent = '내 유형 설명';
+    again.addEventListener('click', () => showType(last.code, last.code));
+    actions.append(again);
+    box.replaceChildren(heading, text, actions);
 }
 
 saveForm.addEventListener('submit', async (event) => {
@@ -199,6 +257,7 @@ function renderMine(data) {
 }
 
 loadMine();
+renderReturning();
 
 // ── 빈고에게 바라는 한 가지 ─────────────────────────────────
 const wishForm = document.getElementById('wish-form');
